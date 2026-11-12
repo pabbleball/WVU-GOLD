@@ -1,1 +1,24 @@
-# WVUCAPSTONE-GOLD
+<div align="center">
+
+# WVU GOLD
+
+This repository is for the WVU Agentic AI Capstone led by Dr. Sicilia.
+
+# Members
+
+| Members          | Github Username |
+|:-----------------|:---------------:|
+|Benjamin Marsh    |                 |
+|Alaina Baker      |                 |
+|Blake Chappel     |                 |
+|Zachariah McGovern|                 |
+|Wyatt Nuzum       |                 |
+|Robert Quick      |                 |
+|Preston Summers   |pabbleball       |
+|Lexus Workman     |                 |
+
+# Linked Documents
+
+[Behavior Catalog](docs/behavior_catalog.md) | ...
+
+</div>
