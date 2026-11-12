@@ -1,0 +1,79 @@
+this.Name = "GoldNavigationTest";
+this.Parent = "HighLevel";
+this.AutoAdd = false;
+this.SkipGetPriorityWhenActive = true;
+
+this.GetPriority = function()
+{
+    this.Priority = 0;
+    if (this.Bot.Health > 0)
+    {
+        this.Priority = 3.0;
+    }
+    sleep(0.25);
+};
+
+this.Enter = function()
+{
+    this.Bot.EnableShooting(false);
+};
+
+this.Exit = function()
+{
+    this.DebugString = null;
+};
+
+this.Update = function()
+{
+    if (!this.Completed)
+    {
+        kind = this.Bot.GoldNavigationKind;
+        team = this.Bot.GetTeam();
+        goals = {};
+        GetGoals(goals, team, "^" + kind + "_.*", { Sort = "name" });
+
+        if (tableCount(goals) == 0)
+        {
+            print("[GOLD] No available", kind, "goals for this team.");
+        }
+        else
+        {
+            print("[GOLD] Visiting", tableCount(goals), kind, "goals over two laps.");
+            for (lap = 1; lap <= 2; ++lap)
+            {
+                for (stop = 0; stop < tableCount(goals); ++stop)
+                {
+                    goal = goals[stop];
+                    name = goal.GetName();
+                    if (!goal.IsAvailable(team))
+                    {
+                        print("[GOLD] Skip", name, "- no longer available");
+                        continue;
+                    }
+
+                    this.DebugString = "Navigating to " + name;
+                    print("[GOLD] Lap", lap, "- moving to", name);
+                    if (this.RouteTo(goal, 64.0) == EVENT.PATH_SUCCESS)
+                    {
+                        print("[GOLD] Reached", name);
+                        sleep(2);
+                    }
+                    else
+                    {
+                        print("[GOLD] Skip", name, "- path failed");
+                    }
+                }
+            }
+            print("[GOLD] Navigation test finished. Run /bot kickbot GoldNavTest to reset.");
+        }
+        this.Completed = true;
+    }
+
+    // Keep control after the route so the bot doesn't resume stock goals.
+    this.DebugString = "Navigation test complete";
+    this.Stop();
+    for (;;)
+    {
+        sleep(1);
+    }
+};

@@ -1,0 +1,68 @@
+// Load with /bot script_runfile bot_navigation_test.gm.
+// Start with /bot goldnav SNIPE. Stop with /bot kickbot GoldNavTest.
+
+Commands["goldnav"] =
+{
+    Func = function(params)
+    {
+        types = { snipe = "SNIPE", defend = "DEFEND", attack = "ATTACK", camp = "CAMP" };
+        kind = null;
+        if (params[0])
+        {
+            kind = types[params[0].Lower(0)];
+        }
+        if (!kind)
+        {
+            print("[GOLD] Usage: /bot goldnav <SNIPE|DEFEND|ATTACK|CAMP>");
+            return;
+        }
+        if (GOLD_NavStarting || Util.GetBotByName("GoldNavTest"))
+        {
+            print("[GOLD] Navigation bot already exists. Run /bot kickbot GoldNavTest to reset.");
+            return;
+        }
+
+        pattern = "^" + kind + "_.*";
+        axisGoals = Util.GoalTable(pattern, TEAM.AXIS);
+        alliedGoals = Util.GoalTable(pattern, TEAM.ALLIES);
+        if (tableCount(axisGoals) == 0 && tableCount(alliedGoals) == 0)
+        {
+            print("[GOLD] No available", kind, "goals on this map.");
+            return;
+        }
+
+        team = TEAM.AXIS;
+        if (tableCount(alliedGoals) > tableCount(axisGoals))
+        {
+            team = TEAM.ALLIES;
+        }
+
+        global GOLD_NavStarting = true;
+        AddBot(team, CLASS.SOLDIER, "GoldNavTest");
+        for (attempt = 0; attempt < 20; ++attempt)
+        {
+            bot = Util.GetBotByName("GoldNavTest");
+            if (bot)
+            {
+                global GOLD_NavStarting = false;
+                bot.GoldNavigationKind = kind;
+                if (!bot.AddScriptGoal("GoldNavigationTest"))
+                {
+                    print("[GOLD] Navigation goal unavailable. Relaunch with goal_gold_navigation_test.gm in scripts/goals.");
+                    KickBot("GoldNavTest");
+                    return;
+                }
+                bot.SetStateEnabled("ClassManager", false);
+                bot.EnableShooting(false);
+                print("[GOLD] GoldNavTest will visit available", kind, "goals after it spawns.");
+                return;
+            }
+            sleep(0.25);
+        }
+        global GOLD_NavStarting = false;
+        print("[GOLD] GoldNavTest could not join. Check team slots and bot limits.");
+    },
+    Help = "Visit the available goals of one type. Usage: /bot goldnav <SNIPE|DEFEND|ATTACK|CAMP>",
+};
+
+print("[GOLD] Navigation test loaded. Run /bot goldnav <SNIPE|DEFEND|ATTACK|CAMP>.");

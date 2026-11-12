@@ -1,0 +1,63 @@
+// In a local match:
+// /bot script_runfile bot_smoke_test.gm
+// /bot testbot 2 1
+// After testbot spawns, run /bot goldsmoke.
+
+Commands["goldsmoke"] =
+{
+    Func = function(params)
+    {
+        if (GOLD_SmokeTestRunning)
+        {
+            print("[GOLD] Smoke test is already running.");
+            return;
+        }
+
+        bot = Util.GetBotByName("testbot");
+        if (!bot || bot.Health <= 0)
+        {
+            print("[GOLD] Spawn a living testbot with /bot testbot 2 1 first.");
+            return;
+        }
+
+        global GOLD_SmokeTestRunning = true;
+        for (cycle = 1; cycle <= 3; ++cycle)
+        {
+            if (Util.GetBotByName("testbot") != bot || bot.Health <= 0)
+            {
+                break;
+            }
+            print("[GOLD] Cycle", cycle, "- crouch");
+            bot.HoldButton(BTN.CROUCH, 1);
+            sleep(1);
+
+            if (Util.GetBotByName("testbot") != bot || bot.Health <= 0)
+            {
+                break;
+            }
+            print("[GOLD] Cycle", cycle, "- stand");
+            bot.ReleaseButton(BTN.CROUCH);
+            sleep(1);
+
+            if (Util.GetBotByName("testbot") != bot || bot.Health <= 0)
+            {
+                break;
+            }
+            print("[GOLD] Cycle", cycle, "- jump");
+            bot.PressButton(BTN.JUMP);
+            sleep(1);
+        }
+
+        global GOLD_SmokeTestRunning = false;
+        if (cycle > 3)
+        {
+            print("[GOLD] Smoke test complete.");
+        }
+        else
+        {
+            print("[GOLD] Smoke test stopped because testbot died or was removed.");
+        }
+    },
+    Help = "Make testbot crouch, stand, and jump three times.",
+};
+print("[GOLD] Smoke test loaded. Run /bot goldsmoke after testbot spawns.");
