@@ -8,12 +8,12 @@ This repository is for the WVU Agentic AI Capstone led by Dr. Sicilia.
 
 | Members          |  Github Username  |
 |:-----------------|:-----------------:|
-|Benjamin Marsh    |                   |
+|Benjamin Marsh    |brm00020           |
 |Alaina Baker      |                   |
 |Blake Chappel     |blakechaps         |
 |Zachariah McGovern|ZachariahMcGovern  |
 |Wyatt Nuzum       |                   |
-|Robert Quick      |                   |
+|Robert Quick      |rlquick1           |
 |Preston Summers   |pabbleball         |
 |Lexus Workman     |cranberrymatchafrog|
 
